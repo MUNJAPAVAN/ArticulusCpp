@@ -78,14 +78,18 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="CircleRasterizer.cpp" />
     <ClCompile Include="CoordinateMapper.cpp" />
+    <ClCompile Include="GeometryUtils.cpp" />
     <ClCompile Include="GridModel.cpp" />
     <ClCompile Include="Canvas.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MyCanvas.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="CircleRasterizer.h" />
     <ClInclude Include="CoordinateMapper.h" />
+    <ClInclude Include="GeometryUtils.h" />
     <ClInclude Include="GridConstants.h" />
     <ClInclude Include="GridModel.h" />
     <ClInclude Include="Canvas.h" />

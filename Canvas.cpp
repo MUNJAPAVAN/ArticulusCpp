@@ -34,16 +34,20 @@ void Canvas::drawPoint(GLint cx, GLint cy, GLubyte red, GLubyte green, GLubyte b
     glEnd();
 }
 
-void Canvas::drawCircle(GLint cx, GLint cy, GLuint radius, GLubyte red, GLubyte green, GLubyte blue)
+void Canvas::drawCircle(
+    GLdouble cx, GLdouble cy, GLdouble radius,
+    GLubyte red, GLubyte green, GLubyte blue)
 {
-    static const int numSlices = 72;
-    static const GLfloat deltaAngle = 2.0f * std::atan2f(0.0f, -1.0f) / numSlices;
+    static const int kCircleSegmentCount = 72;
+    static const GLdouble pi = std::atan2(0.0, -1.0);
+    static const GLdouble deltaAngle = 2.0 * pi / kCircleSegmentCount;
     cy = _height - cy;
     glColor3ub(red, green, blue);
     glBegin(GL_LINE_LOOP);
-    GLfloat angle = 0.0f;
-    for (int i = 0; i < numSlices; ++i, angle += deltaAngle) {
-        glVertex2f(cx + 0.5f + radius * std::cosf(angle), cy + 0.5f + radius * std::sinf(angle));
+    GLdouble angle = 0.0;
+    for (int i = 0; i < kCircleSegmentCount; ++i, angle += deltaAngle) {
+        glVertex2d(cx + 0.5 + radius * std::cos(angle),
+                   cy + 0.5 + radius * std::sin(angle));
     }
     glEnd();
 }

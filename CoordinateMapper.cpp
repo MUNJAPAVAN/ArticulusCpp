@@ -28,6 +28,11 @@ CanvasPoint CoordinateMapper::gridToCanvas(
     };
 }
 
+double CoordinateMapper::gridSpacing(double windowWidth, double windowHeight) const
+{
+    return layoutFor(windowWidth, windowHeight).spacing;
+}
+
 bool CoordinateMapper::canvasToGrid(
     double x, double y, double windowWidth, double windowHeight,
     int& row, int& column) const

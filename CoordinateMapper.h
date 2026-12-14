@@ -14,6 +14,7 @@ public:
     // the mapper using stale geometry. Canvas y coordinates increase downward.
     CanvasPoint gridToCanvas(int row, int column,
                              double windowWidth, double windowHeight) const;
+    double gridSpacing(double windowWidth, double windowHeight) const;
     bool canvasToGrid(double x, double y, double windowWidth, double windowHeight,
                       int& row, int& column) const;
 

@@ -24,15 +24,14 @@ const GridPoint& GridModel::pointAt(int row, int column) const
     return _points[indexFor(row, column)];
 }
 
-bool GridModel::selectPoint(int row, int column)
+bool GridModel::setSelected(int row, int column, bool selected)
 {
     if (row < 0 || row >= GridConstants::kGridRows
         || column < 0 || column >= GridConstants::kGridColumns) {
         return false;
     }
 
-    reset();
-    _points[indexFor(row, column)].selected = true;
+    _points[indexFor(row, column)].selected = selected;
     return true;
 }
 

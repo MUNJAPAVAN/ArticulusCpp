@@ -70,7 +70,8 @@ protected:
     //! \param red      Red component of the RGB color (0-255).
     //! \param green    Green component of the RGB color (0-255).
     //! \param blue     Blue component of the RGB color (0-255).
-    void drawCircle(GLint cx, GLint cy, GLuint radius, GLubyte red, GLubyte green, GLubyte blue);
+    void drawCircle(GLdouble cx, GLdouble cy, GLdouble radius,
+                    GLubyte red, GLubyte green, GLubyte blue);
     //! Set the singleton canvas instance.
     static void SetInstance(Canvas* instance);
 protected:

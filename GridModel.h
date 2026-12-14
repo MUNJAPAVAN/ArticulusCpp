@@ -21,7 +21,7 @@ public:
 
     const PointArray& points() const;
     const GridPoint& pointAt(int row, int column) const;
-    bool selectPoint(int row, int column);
+    bool setSelected(int row, int column, bool selected);
     void reset();
 
 private:
