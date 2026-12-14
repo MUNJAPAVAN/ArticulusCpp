@@ -4,3 +4,9 @@ Release/
 *.obj
 *.pdb
 *.ilk
+.vs/
+x64/
+x86/
+*.exe
+*.suo
+*.user
