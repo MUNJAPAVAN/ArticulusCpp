@@ -15,6 +15,8 @@ public:
     CanvasPoint gridToCanvas(int row, int column,
                              double windowWidth, double windowHeight) const;
     double gridSpacing(double windowWidth, double windowHeight) const;
+    bool nearestGridPoint(double x, double y, double windowWidth, double windowHeight,
+                          int& row, int& column, double& distance) const;
     bool canvasToGrid(double x, double y, double windowWidth, double windowHeight,
                       int& row, int& column) const;
 

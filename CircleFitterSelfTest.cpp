@@ -1,5 +1,7 @@
 #include "CircleFitterSelfTest.h"
 #include "CircleFitter.h"
+#include "CoordinateMapper.h"
+#include "GridModel.h"
 #include <cmath>
 #include <iostream>
 #include <vector>
@@ -87,10 +89,57 @@ int RunCircleFitterSelfTests()
     reportTest("fewer than three points are rejected",
         !fitter.fit(tooFewPoints).success, failureCount);
 
+    GridModel gridModel;
+    bool allGridPointsToggleCorrectly = true;
+    for (int row = 0; row < GridConstants::kGridRows; ++row) {
+        for (int column = 0; column < GridConstants::kGridColumns; ++column) {
+            if (gridModel.pointAt(row, column).selected
+                || !gridModel.toggleSelected(row, column)
+                || !gridModel.pointAt(row, column).selected
+                || !gridModel.toggleSelected(row, column)
+                || gridModel.pointAt(row, column).selected) {
+                allGridPointsToggleCorrectly = false;
+                break;
+            }
+        }
+        if (!allGridPointsToggleCorrectly) {
+            break;
+        }
+    }
+    reportTest("all 400 grid points toggle selected and back to gray",
+        allGridPointsToggleCorrectly, failureCount);
+
+    CoordinateMapper mapper;
+    const double windowWidth = 400.0;
+    const double windowHeight = 400.0;
+    bool allNearestGridLookupsCorrect = true;
+    for (int row = 0; row < GridConstants::kGridRows; ++row) {
+        for (int column = 0; column < GridConstants::kGridColumns; ++column) {
+            const CanvasPoint pixel = mapper.gridToCanvas(
+                row, column, windowWidth, windowHeight);
+            int nearestRow = -1;
+            int nearestColumn = -1;
+            double nearestDistance = 0.0;
+            if (!mapper.nearestGridPoint(
+                    pixel.x, pixel.y, windowWidth, windowHeight,
+                    nearestRow, nearestColumn, nearestDistance)
+                || nearestRow != row || nearestColumn != column
+                || nearestDistance != 0.0) {
+                allNearestGridLookupsCorrect = false;
+                break;
+            }
+        }
+        if (!allNearestGridLookupsCorrect) {
+            break;
+        }
+    }
+    reportTest("nearest-grid lookup returns every point's row and column",
+        allNearestGridLookupsCorrect, failureCount);
+
     if (failureCount == 0) {
-        std::cout << "All circle fitter self-tests passed." << std::endl;
+        std::cout << "All Problem 2 self-tests passed." << std::endl;
     } else {
-        std::cout << "Circle fitter self-tests failed: "
+        std::cout << "Problem 2 self-tests failed: "
                   << failureCount << std::endl;
     }
     return failureCount == 0 ? 0 : 1;

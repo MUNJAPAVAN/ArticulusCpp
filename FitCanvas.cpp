@@ -3,7 +3,6 @@
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
-#include <limits>
 #include <vector>
 
 namespace
@@ -63,12 +62,18 @@ void FitCanvas::display()
     for (const GridPoint& point : _gridModel.points()) {
         const CanvasPoint pixel = _coordinateMapper.gridToCanvas(
             point.row, point.col, _width, _height);
-        const GLubyte color = point.selected
+        const GLubyte red = point.selected
+            ? GridConstants::kSelectedPointRed
+            : GridConstants::kUnselectedPointGray;
+        const GLubyte green = point.selected
+            ? GridConstants::kSelectedPointGreen
+            : GridConstants::kUnselectedPointGray;
+        const GLubyte blue = point.selected
             ? GridConstants::kSelectedPointBlue
             : GridConstants::kUnselectedPointGray;
         drawPoint(static_cast<GLint>(std::lround(pixel.x)),
                   static_cast<GLint>(std::lround(pixel.y)),
-                  color, color, color);
+                  red, green, blue);
     }
     swapBuffers();
 }
@@ -144,28 +149,16 @@ void FitCanvas::toggleNearestPoint(double x, double y)
     }
     const double selectionThreshold = spacing
         * GridConstants::kGridClickThresholdSpacingFraction;
-    double nearestDistance = (std::numeric_limits<double>::max)();
     int nearestRow = -1;
     int nearestColumn = -1;
-
-    for (const GridPoint& point : _gridModel.points()) {
-        const CanvasPoint pixel = _coordinateMapper.gridToCanvas(
-            point.row, point.col, _width, _height);
-        const double distance = GeometryUtils::euclideanDistance(
-            x, y, pixel.x, pixel.y);
-        if (distance < nearestDistance) {
-            nearestDistance = distance;
-            nearestRow = point.row;
-            nearestColumn = point.col;
-        }
-    }
-
-    if (nearestRow < 0 || nearestDistance > selectionThreshold) {
+    double nearestDistance = 0.0;
+    if (!_coordinateMapper.nearestGridPoint(
+            x, y, _width, _height, nearestRow, nearestColumn, nearestDistance)
+        || nearestDistance > selectionThreshold) {
         return;
     }
 
-    const bool newSelection = !_gridModel.pointAt(nearestRow, nearestColumn).selected;
-    _gridModel.setSelected(nearestRow, nearestColumn, newSelection);
+    _gridModel.toggleSelected(nearestRow, nearestColumn);
     _hasFittedCircle = false;
     refresh();
 }

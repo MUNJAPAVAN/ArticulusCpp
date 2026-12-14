@@ -22,6 +22,7 @@ public:
     const PointArray& points() const;
     const GridPoint& pointAt(int row, int column) const;
     bool setSelected(int row, int column, bool selected);
+    bool toggleSelected(int row, int column);
     void reset();
 
 private:

@@ -35,6 +35,18 @@ bool GridModel::setSelected(int row, int column, bool selected)
     return true;
 }
 
+bool GridModel::toggleSelected(int row, int column)
+{
+    if (row < 0 || row >= GridConstants::kGridRows
+        || column < 0 || column >= GridConstants::kGridColumns) {
+        return false;
+    }
+
+    GridPoint& point = _points[indexFor(row, column)];
+    point.selected = !point.selected;
+    return true;
+}
+
 void GridModel::reset()
 {
     for (GridPoint& point : _points) {

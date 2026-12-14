@@ -2,6 +2,7 @@
 #include "GridConstants.h"
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 CoordinateMapper::GridLayout CoordinateMapper::layoutFor(
     double windowWidth, double windowHeight) const
@@ -31,6 +32,42 @@ CanvasPoint CoordinateMapper::gridToCanvas(
 double CoordinateMapper::gridSpacing(double windowWidth, double windowHeight) const
 {
     return layoutFor(windowWidth, windowHeight).spacing;
+}
+
+bool CoordinateMapper::nearestGridPoint(
+    double x, double y, double windowWidth, double windowHeight,
+    int& row, int& column, double& distance) const
+{
+    if (gridSpacing(windowWidth, windowHeight) <= 0.0) {
+        return false;
+    }
+
+    double nearestDistance = (std::numeric_limits<double>::max)();
+    int nearestRow = -1;
+    int nearestColumn = -1;
+    for (int candidateRow = 0; candidateRow < GridConstants::kGridRows; ++candidateRow) {
+        for (int candidateColumn = 0;
+             candidateColumn < GridConstants::kGridColumns;
+             ++candidateColumn) {
+            const CanvasPoint pixel = gridToCanvas(
+                candidateRow, candidateColumn, windowWidth, windowHeight);
+            const double candidateDistance = std::hypot(x - pixel.x, y - pixel.y);
+            if (candidateDistance < nearestDistance) {
+                nearestDistance = candidateDistance;
+                nearestRow = candidateRow;
+                nearestColumn = candidateColumn;
+            }
+        }
+    }
+
+    if (nearestRow < 0 || !std::isfinite(nearestDistance)) {
+        return false;
+    }
+
+    row = nearestRow;
+    column = nearestColumn;
+    distance = nearestDistance;
+    return true;
 }
 
 bool CoordinateMapper::canvasToGrid(
