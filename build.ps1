@@ -1,4 +1,6 @@
 param(
+    [ValidateSet('Problem1', 'Problem2')]
+    [string]$Project = 'Problem1',
     [switch]$Launch
 )
 
@@ -6,6 +8,14 @@ $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 
 try {
+    if ($Project -eq 'Problem1') {
+        $projectFile = 'Assignment.vcxproj'
+        $exeName = 'Assignment.exe'
+    } else {
+        $projectFile = 'Problem2.vcxproj'
+        $exeName = 'Problem2.exe'
+    }
+
     $msbuildCommand = Get-Command msbuild.exe -ErrorAction SilentlyContinue
     if ($msbuildCommand) {
         $msbuildPath = $msbuildCommand.Source
@@ -41,14 +51,14 @@ try {
 
     do {
         $timestamp = Get-Date -Format 'yyyyMMdd-HHmmssfff'
-        $outDir = "build\Win32\Debug-$timestamp"
+        $outDir = "build\Win32\Debug-$timestamp-$Project"
     } while (Test-Path -LiteralPath $outDir)
-    $intDir = "build\obj\Win32\Debug-$timestamp"
+    $intDir = "build\obj\Win32\Debug-$timestamp-$Project"
     $outDirArgument = "$outDir\"
     $intDirArgument = "$intDir\"
 
     $msbuildArguments = @(
-        'Assignment.vcxproj'
+        $projectFile
         '/t:Build'
         '/m'
         '/v:minimal'
@@ -64,7 +74,7 @@ try {
         throw "MSBuild failed with exit code $LASTEXITCODE."
     }
 
-    $exePath = Join-Path $outDir 'Assignment.exe'
+    $exePath = Join-Path $outDir $exeName
     if (-not (Test-Path -LiteralPath $exePath)) {
         throw "MSBuild succeeded but the executable was not found: $exePath"
     }

@@ -10,6 +10,8 @@ namespace GridConstants
     // The margin is kept on every edge of the centered square grid.
     constexpr double kGridMarginPixels = 20.0;
     constexpr double kGridPointSizePixels = 10.0;
+    constexpr double kGridClickThresholdSpacingFraction = 0.4;
+    constexpr double kClickMovementTolerancePixels = 3.0;
 
     constexpr unsigned char kUnselectedPointGray = 127;
     constexpr unsigned char kSelectedPointRed = 0;
