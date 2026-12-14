@@ -1,5 +1,6 @@
 
 #include "Canvas.h"
+#include "GridConstants.h"
 #include <cmath>
 
 std::unique_ptr<Canvas> Canvas::_instance;
@@ -64,6 +65,10 @@ void Canvas::reshape(GLuint width, GLuint height)
     glLoadIdentity();
 }
 
+void Canvas::onMouseMotion(int, int)
+{
+}
+
 Canvas& Canvas::GetInstance()
 {
     return *_instance.get();
@@ -94,9 +99,13 @@ void KeyboardFunc(unsigned char key, int x, int y)
     Canvas::GetInstance().onKeyboard(key, x, y);
 }
 
+static void MouseMotionFunc(int x, int y)
+{
+    Canvas::GetInstance().onMouseMotion(x, y);
+}
+
 void Canvas::create(GLuint width, GLuint height, const std::string& title)
 {
-    static const GLfloat pointSize = 10.0f;
     static const GLfloat lineWidth = 1.3f;
     static const GLfloat backColor[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
     _width = width;
@@ -108,7 +117,7 @@ void Canvas::create(GLuint width, GLuint height, const std::string& title)
     glDisable(GL_DEPTH_TEST);
     glClearColor(backColor[0], backColor[1], backColor[2], backColor[3]);
     glEnable(GL_POINT_SMOOTH);
-    glPointSize(pointSize);
+    glPointSize(static_cast<GLfloat>(GridConstants::kGridPointSizePixels));
     glEnable(GL_LINE_SMOOTH);
     glLineWidth(lineWidth);
     glEnable(GL_BLEND);
@@ -117,5 +126,6 @@ void Canvas::create(GLuint width, GLuint height, const std::string& title)
     glutReshapeFunc(ReshapeFunc);
     glutKeyboardFunc(KeyboardFunc);
     glutMouseFunc(MouseFunc);
+    glutMotionFunc(MouseMotionFunc);
     Canvas::SetInstance(this);
 }

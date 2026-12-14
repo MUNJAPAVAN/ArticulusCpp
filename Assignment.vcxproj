@@ -78,11 +78,16 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="CoordinateMapper.cpp" />
+    <ClCompile Include="GridModel.cpp" />
     <ClCompile Include="Canvas.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MyCanvas.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="CoordinateMapper.h" />
+    <ClInclude Include="GridConstants.h" />
+    <ClInclude Include="GridModel.h" />
     <ClInclude Include="Canvas.h" />
     <ClInclude Include="MyCanvas.h" />
   </ItemGroup>

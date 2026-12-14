@@ -1,6 +1,7 @@
 
 #include "MyCanvas.h"
 #include <iostream>
+#include <cmath>
 
 MyCanvas::MyCanvas()
 {
@@ -12,16 +13,33 @@ MyCanvas::~MyCanvas()
 
 void MyCanvas::display()
 {
-    // Clear the canvas
     clear();
-    // -------------------------------------------------------------------------------------------
-    // Draw a gray point in the middle of the canvas
-    drawPoint(_width / 2, _height / 2, 127, 127, 127);
-    // Draw a red circle on the canvas
-    drawCircle(_width / 3, _height / 3, 50, 127, 0, 0);
-    // -------------------------------------------------------------------------------------------
-    // Make changes appear on screen
+    for (const GridPoint& point : _gridModel.points()) {
+        const CanvasPoint canvasPoint = _coordinateMapper.gridToCanvas(
+            point.row, point.col, _width, _height);
+        const GLubyte red = point.selected ? GridConstants::kSelectedPointRed
+                                           : GridConstants::kUnselectedPointGray;
+        const GLubyte green = point.selected ? GridConstants::kSelectedPointGreen
+                                             : GridConstants::kUnselectedPointGray;
+        const GLubyte blue = point.selected ? GridConstants::kSelectedPointBlue
+                                            : GridConstants::kUnselectedPointGray;
+        drawPoint(static_cast<GLint>(std::lround(canvasPoint.x)),
+                  static_cast<GLint>(std::lround(canvasPoint.y)),
+                  red, green, blue);
+    }
     swapBuffers();
+}
+
+void MyCanvas::onMouseMotion(int x, int y)
+{
+    int row = 0;
+    int column = 0;
+    if (_coordinateMapper.canvasToGrid(x, y, _width, _height, row, column)) {
+        _gridModel.selectPoint(row, column);
+    } else {
+        _gridModel.reset();
+    }
+    refresh();
 }
 
 void MyCanvas::onMouseButton(int button, int state, int x, int y)

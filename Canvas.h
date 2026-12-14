@@ -30,6 +30,10 @@ public:
     //! \param x        Mouse X coordinate in pixels.
     //! \param y        Mouse Y coordinate in pixels.
     virtual void onKeyboard(unsigned char key, int x, int y) = 0;
+    //! Receive and process mouse motion events.
+    //! \param x        Mouse X coordinate in pixels.
+    //! \param y        Mouse Y coordinate in pixels.
+    virtual void onMouseMotion(int x, int y);
     //! Receive and process mouse input events.
     //! \param button   Which mouse button the event is generated for,
     //!                 one of GLUT_LEFT_BUTTON, GLUT_MIDDLE_BUTTON, or GLUT_RIGHT_BUTTON.
