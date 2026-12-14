@@ -13,6 +13,7 @@
 #include "CoordinateMapper.h"
 #include <vector>
 
+//! Reason a circle fit failed; None is returned only for a successful fit.
 enum class CircleFitError
 {
     None,
@@ -26,16 +27,25 @@ enum class CircleFitError
 
 struct CircleFitResult
 {
+    //! Initializes a failed result with a numerical-failure code.
     CircleFitResult();
+    //! True only when center and radius contain a valid fit.
     bool success;
+    //! Fitted center in the same coordinate system as the input points.
     CanvasPoint center;
+    //! Fitted positive radius in the same units as the input points.
     double radius;
+    //! Success or failure reason for the attempt.
     CircleFitError error;
 };
 
+//! Fits a circle to a set of double-precision 2D points.
 class CircleFitter
 {
 public:
+    //! Fits all input points and reports degeneracy or numerical failure explicitly.
+    //! \param points Input point coordinates.
+    //! \return Fit status, center, radius, and an error code.
     CircleFitResult fit(const std::vector<CanvasPoint>& points) const;
 };
 

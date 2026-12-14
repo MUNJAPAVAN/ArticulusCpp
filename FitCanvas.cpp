@@ -1,4 +1,5 @@
 #include "FitCanvas.h"
+#include "CanvasConstants.h"
 #include "GeometryUtils.h"
 #include <cmath>
 #include <cstdlib>
@@ -7,11 +8,13 @@
 
 namespace
 {
+    // Visual style for a successful best-fit circle.
     const GLfloat kFitCircleLineWidth = 2.5f;
     const GLubyte kFitCircleRed = 0;
     const GLubyte kFitCircleGreen = 220;
     const GLubyte kFitCircleBlue = 0;
 
+    // Converts fit error codes into short messages for the console.
     const char* fitErrorMessage(CircleFitError error)
     {
         switch (error) {
@@ -51,30 +54,13 @@ void FitCanvas::display()
 {
     clear();
     if (_hasFittedCircle) {
-        GLfloat previousLineWidth = 0.0f;
-        glGetFloatv(GL_LINE_WIDTH, &previousLineWidth);
-        glLineWidth(kFitCircleLineWidth);
-        drawCircle(_fitResult.center.x, _fitResult.center.y, _fitResult.radius,
-                   kFitCircleRed, kFitCircleGreen, kFitCircleBlue);
-        glLineWidth(previousLineWidth);
+        drawCircleWithLineWidth(
+            _fitResult.center.x, _fitResult.center.y, _fitResult.radius,
+            kFitCircleRed, kFitCircleGreen, kFitCircleBlue, kFitCircleLineWidth);
     }
 
-    for (const GridPoint& point : _gridModel.points()) {
-        const CanvasPoint pixel = _coordinateMapper.gridToCanvas(
-            point.row, point.col, _width, _height);
-        const GLubyte red = point.selected
-            ? GridConstants::kSelectedPointRed
-            : GridConstants::kUnselectedPointGray;
-        const GLubyte green = point.selected
-            ? GridConstants::kSelectedPointGreen
-            : GridConstants::kUnselectedPointGray;
-        const GLubyte blue = point.selected
-            ? GridConstants::kSelectedPointBlue
-            : GridConstants::kUnselectedPointGray;
-        drawPoint(static_cast<GLint>(std::lround(pixel.x)),
-                  static_cast<GLint>(std::lround(pixel.y)),
-                  red, green, blue);
-    }
+    // Draw the points last so the fitted outline never hides a selected point.
+    drawGrid(_gridModel, _coordinateMapper);
     swapBuffers();
 }
 
@@ -133,7 +119,7 @@ void FitCanvas::onKeyboard(unsigned char key, int, int)
         std::cout << "Selection and fitted circle cleared." << std::endl;
         refresh();
         break;
-    case 27:
+    case CanvasConstants::kEscapeKeyCode:
         std::exit(0);
         break;
     default:
@@ -165,6 +151,7 @@ void FitCanvas::toggleNearestPoint(double x, double y)
 
 void FitCanvas::fitSelectedPoints()
 {
+    // Fit in canvas pixels so the result aligns with the rendered grid.
     std::vector<CanvasPoint> selectedPoints;
     selectedPoints.reserve(GridConstants::kGridPointCount);
     for (const GridPoint& point : _gridModel.points()) {

@@ -7,6 +7,7 @@
 CoordinateMapper::GridLayout CoordinateMapper::layoutFor(
     double windowWidth, double windowHeight) const
 {
+    // Recompute on demand so every mapping follows the most recent reshape event.
     const double smallerDimension = (std::min)(windowWidth, windowHeight);
     const double availableSpan = (std::max)(
         0.0, smallerDimension - 2.0 * GridConstants::kGridMarginPixels);
@@ -67,36 +68,5 @@ bool CoordinateMapper::nearestGridPoint(
     row = nearestRow;
     column = nearestColumn;
     distance = nearestDistance;
-    return true;
-}
-
-bool CoordinateMapper::canvasToGrid(
-    double x, double y, double windowWidth, double windowHeight,
-    int& row, int& column) const
-{
-    const GridLayout layout = layoutFor(windowWidth, windowHeight);
-    if (layout.spacing <= 0.0) {
-        return false;
-    }
-
-    const double lastX = layout.firstX
-        + (GridConstants::kGridColumns - 1) * layout.spacing;
-    const double lastY = layout.firstY
-        + (GridConstants::kGridRows - 1) * layout.spacing;
-    if (x < layout.firstX || x > lastX || y < layout.firstY || y > lastY) {
-        return false;
-    }
-
-    const int mappedColumn = static_cast<int>(
-        std::round((x - layout.firstX) / layout.spacing));
-    const int mappedRow = static_cast<int>(
-        std::round((y - layout.firstY) / layout.spacing));
-    if (mappedRow < 0 || mappedRow >= GridConstants::kGridRows
-        || mappedColumn < 0 || mappedColumn >= GridConstants::kGridColumns) {
-        return false;
-    }
-
-    row = mappedRow;
-    column = mappedColumn;
     return true;
 }

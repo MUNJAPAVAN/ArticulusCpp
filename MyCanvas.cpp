@@ -1,11 +1,12 @@
 
 #include "MyCanvas.h"
+#include "CanvasConstants.h"
 #include "GeometryUtils.h"
-#include <iostream>
-#include <cmath>
+#include <cstdlib>
 
 namespace
 {
+    // Problem 1 outline colors and widths.
     const GLfloat kThinCircleLineWidth = 1.3f;
     const GLfloat kThickCircleLineWidth = 3.0f;
     const GLubyte kCircleBlue[3] = { 0, 0, 255 };
@@ -31,35 +32,23 @@ MyCanvas::~MyCanvas()
 void MyCanvas::display()
 {
     clear();
-    for (const GridPoint& point : _gridModel.points()) {
-        const CanvasPoint canvasPoint = _coordinateMapper.gridToCanvas(
-            point.row, point.col, _width, _height);
-        const GLubyte red = point.selected ? GridConstants::kSelectedPointRed
-                                           : GridConstants::kUnselectedPointGray;
-        const GLubyte green = point.selected ? GridConstants::kSelectedPointGreen
-                                             : GridConstants::kUnselectedPointGray;
-        const GLubyte blue = point.selected ? GridConstants::kSelectedPointBlue
-                                            : GridConstants::kUnselectedPointGray;
-        drawPoint(static_cast<GLint>(std::lround(canvasPoint.x)),
-                  static_cast<GLint>(std::lround(canvasPoint.y)),
-                  red, green, blue);
-    }
+    drawGrid(_gridModel, _coordinateMapper);
 
     if (_isDragging) {
         if (GeometryUtils::isDrawableCircleRadius(_previewRadius)) {
-            drawCircleWithLineWidth(_circleCenter, _previewRadius,
+            drawCircleWithLineWidth(_circleCenter.x, _circleCenter.y, _previewRadius,
                                     kCircleBlue[0], kCircleBlue[1], kCircleBlue[2],
                                     kThinCircleLineWidth);
         }
     } else if (_hasOriginalCircle) {
-        drawCircleWithLineWidth(_circleCenter, _circleRadius,
+        drawCircleWithLineWidth(_circleCenter.x, _circleCenter.y, _circleRadius,
                                 kCircleBlue[0], kCircleBlue[1], kCircleBlue[2],
                                 kThickCircleLineWidth);
         if (_hasInnerOuterCircles) {
-            drawCircleWithLineWidth(_circleCenter, _innerRadius,
+            drawCircleWithLineWidth(_circleCenter.x, _circleCenter.y, _innerRadius,
                                     kCircleRed[0], kCircleRed[1], kCircleRed[2],
                                     kThinCircleLineWidth);
-            drawCircleWithLineWidth(_circleCenter, _outerRadius,
+            drawCircleWithLineWidth(_circleCenter.x, _circleCenter.y, _outerRadius,
                                     kCircleRed[0], kCircleRed[1], kCircleRed[2],
                                     kThinCircleLineWidth);
         }
@@ -85,6 +74,7 @@ void MyCanvas::onMouseButton(int button, int state, int x, int y)
     }
 
     if (state == GLUT_DOWN) {
+        // A new press replaces all prior circle and selection state.
         _circleCenter = CanvasPoint{
             static_cast<double>(x), static_cast<double>(y)
         };
@@ -122,27 +112,10 @@ void MyCanvas::onMouseButton(int button, int state, int x, int y)
     refresh();
 }
 
-void MyCanvas::drawCircleWithLineWidth(
-    const CanvasPoint& center, double radius,
-    GLubyte red, GLubyte green, GLubyte blue, GLfloat lineWidth)
+void MyCanvas::onKeyboard(unsigned char key, int, int)
 {
-    GLfloat previousLineWidth = 0.0f;
-    glGetFloatv(GL_LINE_WIDTH, &previousLineWidth);
-    glLineWidth(lineWidth);
-    drawCircle(center.x, center.y, radius, red, green, blue);
-    glLineWidth(previousLineWidth);
-}
-
-void MyCanvas::onKeyboard(unsigned char key, int x, int y)
-{
-    // Process keyboard events.
-    std::cout << "Canvas::onKeyboard: '" << key << "', " << x << ", " << y << std::endl;
-    switch (key) {
-    case 27: // ESC
-        exit(0);
-        break;
-    default:
-        break;
+    if (key == CanvasConstants::kEscapeKeyCode) {
+        std::exit(0);
     }
     refresh();
 }

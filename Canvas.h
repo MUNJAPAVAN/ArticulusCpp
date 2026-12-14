@@ -5,6 +5,9 @@
 #include <memory>
 #include "glut.h"
 
+class CoordinateMapper;
+class GridModel;
+
 //! Canvas represents a 2D window with built-in support for drawing points and circles, as well as
 //! receiving and processing window refresh, window resize, mouse input, and keyboard input events.
 //! The canvas coordinate system origin is located in the upper left hand corner with the X axis 
@@ -33,6 +36,7 @@ public:
     //! Receive and process mouse motion events.
     //! \param x        Mouse X coordinate in pixels.
     //! \param y        Mouse Y coordinate in pixels.
+    //! The default body is empty so existing Canvas subclasses need not handle motion.
     virtual void onMouseMotion(int x, int y);
     //! Receive and process mouse input events.
     //! \param button   Which mouse button the event is generated for,
@@ -41,7 +45,7 @@ public:
     //! \param x        Mouse X coordinate in pixels.
     //! \param y        Mouse Y coordinate in pixels.
     virtual void onMouseButton(int button, int state, int x, int y) = 0;
-    //! Access the singleton canvas instance.
+    //! Returns the active singleton canvas used by GLUT callbacks.
     static Canvas& GetInstance();
 protected:
     //! Default constructor, protected for singleton object.
@@ -56,6 +60,10 @@ protected:
     void clear();
     //! Show the canvas on the screen.
     void swapBuffers();
+    //! Draw every model point at its mapped canvas location using the shared grid colors.
+    //! \param gridModel       Logical grid points and selection state.
+    //! \param coordinateMapper Maps grid positions into the current canvas dimensions.
+    void drawGrid(const GridModel& gridModel, const CoordinateMapper& coordinateMapper);
     //! Draw a point on the canvas at the specified location using the given RGB color.
     //! \param cx       Point center X coordinate in pixels.
     //! \param cy       Point center Y coordinate in pixels.
@@ -72,7 +80,18 @@ protected:
     //! \param blue     Blue component of the RGB color (0-255).
     void drawCircle(GLdouble cx, GLdouble cy, GLdouble radius,
                     GLubyte red, GLubyte green, GLubyte blue);
-    //! Set the singleton canvas instance.
+    //! Draw a circle while restoring the previous OpenGL line width afterward.
+    //! \param cx              Circle center X coordinate in canvas pixels.
+    //! \param cy              Circle center Y coordinate in canvas pixels.
+    //! \param radius          Circle radius in pixels.
+    //! \param red             Red component in the range 0-255.
+    //! \param green           Green component in the range 0-255.
+    //! \param blue            Blue component in the range 0-255.
+    //! \param lineWidth       Temporary outline width in pixels.
+    void drawCircleWithLineWidth(GLdouble cx, GLdouble cy, GLdouble radius,
+                                 GLubyte red, GLubyte green, GLubyte blue,
+                                 GLfloat lineWidth);
+    //! Transfers ownership of the active canvas to the singleton.
     static void SetInstance(Canvas* instance);
 protected:
     GLuint _width;

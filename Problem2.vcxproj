@@ -88,6 +88,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Canvas.h" />
+    <ClInclude Include="CanvasConstants.h" />
     <ClInclude Include="CircleFitter.h" />
     <ClInclude Include="CircleFitterSelfTest.h" />
     <ClInclude Include="CoordinateMapper.h" />
@@ -95,6 +96,11 @@
     <ClInclude Include="GeometryUtils.h" />
     <ClInclude Include="GridConstants.h" />
     <ClInclude Include="GridModel.h" />
+    <ClInclude Include="glut.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="glut32.dll" />
+    <None Include="glut32.lib" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />

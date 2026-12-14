@@ -13,6 +13,10 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="Provided GLUT Files">
+      <UniqueIdentifier>{CB12F6CA-01EF-457E-A694-C5BFD8E66A4D}</UniqueIdentifier>
+      <Extensions>dll;lib</Extensions>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Canvas.cpp">
@@ -44,6 +48,9 @@
     <ClInclude Include="Canvas.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="CanvasConstants.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="CircleFitter.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -65,5 +72,16 @@
     <ClInclude Include="GridModel.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="glut.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="glut32.dll">
+      <Filter>Provided GLUT Files</Filter>
+    </None>
+    <None Include="glut32.lib">
+      <Filter>Provided GLUT Files</Filter>
+    </None>
   </ItemGroup>
 </Project>

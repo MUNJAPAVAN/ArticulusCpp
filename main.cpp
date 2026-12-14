@@ -1,13 +1,14 @@
 #include "MyCanvas.h"
+#include "GridConstants.h"
 
+//! Starts the Problem 1 GLUT canvas and transfers its lifetime to Canvas.
 int main(int argc, char** argv)
 {
-    // Initialize GLUT with command line arguments
     glutInit(&argc, argv);
-    // Create a canvas for the coding challenge
     MyCanvas* canvas = new MyCanvas();
-    canvas->create(400, 400, "C++ Coding Challenge");
-    // Run the GLUT event loop
+    canvas->create(GridConstants::kInitialWindowWidth,
+                   GridConstants::kInitialWindowHeight,
+                   "C++ Coding Challenge");
     glutMainLoop();
     return 0;
 }

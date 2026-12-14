@@ -1,9 +1,45 @@
 
 #include "Canvas.h"
+#include "CanvasConstants.h"
+#include "CoordinateMapper.h"
 #include "GridConstants.h"
+#include "GridModel.h"
 #include <cmath>
 
 std::unique_ptr<Canvas> Canvas::_instance;
+
+namespace
+{
+    // Forwards the GLUT display event to the active canvas.
+    void displayCallback()
+    {
+        Canvas::GetInstance().display();
+    }
+
+    // Forwards the current window size to the active canvas.
+    void reshapeCallback(int width, int height)
+    {
+        Canvas::GetInstance().reshape(width, height);
+    }
+
+    // Forwards mouse-button input to the active canvas.
+    void mouseButtonCallback(int button, int state, int x, int y)
+    {
+        Canvas::GetInstance().onMouseButton(button, state, x, y);
+    }
+
+    // Forwards keyboard input to the active canvas.
+    void keyboardCallback(unsigned char key, int x, int y)
+    {
+        Canvas::GetInstance().onKeyboard(key, x, y);
+    }
+
+    // Forwards active mouse motion to the active canvas.
+    void mouseMotionCallback(int x, int y)
+    {
+        Canvas::GetInstance().onMouseMotion(x, y);
+    }
+}
 
 Canvas::Canvas()
 : _width(0)
@@ -25,12 +61,35 @@ void Canvas::swapBuffers()
     glutSwapBuffers();
 }
 
+void Canvas::drawGrid(
+    const GridModel& gridModel, const CoordinateMapper& coordinateMapper)
+{
+    for (const GridPoint& point : gridModel.points()) {
+        const CanvasPoint pixel = coordinateMapper.gridToCanvas(
+            point.row, point.col, _width, _height);
+        const GLubyte red = point.selected
+            ? GridConstants::kSelectedPointRed
+            : GridConstants::kUnselectedPointGray;
+        const GLubyte green = point.selected
+            ? GridConstants::kSelectedPointGreen
+            : GridConstants::kUnselectedPointGray;
+        const GLubyte blue = point.selected
+            ? GridConstants::kSelectedPointBlue
+            : GridConstants::kUnselectedPointGray;
+        drawPoint(static_cast<GLint>(std::lround(pixel.x)),
+                  static_cast<GLint>(std::lround(pixel.y)),
+                  red, green, blue);
+    }
+}
+
 void Canvas::drawPoint(GLint cx, GLint cy, GLubyte red, GLubyte green, GLubyte blue)
 {
     cy = _height - cy;
     glColor3ub(red, green, blue);
     glBegin(GL_POINTS);
-    glVertex2f(cx + 0.5f, cy + 0.5f);
+    const GLfloat pixelCenterOffset =
+        static_cast<GLfloat>(CanvasConstants::kPixelCenterOffset);
+    glVertex2f(cx + pixelCenterOffset, cy + pixelCenterOffset);
     glEnd();
 }
 
@@ -38,18 +97,31 @@ void Canvas::drawCircle(
     GLdouble cx, GLdouble cy, GLdouble radius,
     GLubyte red, GLubyte green, GLubyte blue)
 {
-    static const int kCircleSegmentCount = 72;
-    static const GLdouble pi = std::atan2(0.0, -1.0);
-    static const GLdouble deltaAngle = 2.0 * pi / kCircleSegmentCount;
+    static const GLdouble kPi = std::atan2(0.0, -1.0);
+    static const GLdouble kDeltaAngle =
+        2.0 * kPi / CanvasConstants::kCircleSegmentCount;
     cy = _height - cy;
     glColor3ub(red, green, blue);
     glBegin(GL_LINE_LOOP);
     GLdouble angle = 0.0;
-    for (int i = 0; i < kCircleSegmentCount; ++i, angle += deltaAngle) {
-        glVertex2d(cx + 0.5 + radius * std::cos(angle),
-                   cy + 0.5 + radius * std::sin(angle));
+    for (int i = 0; i < CanvasConstants::kCircleSegmentCount; ++i, angle += kDeltaAngle) {
+        glVertex2d(cx + CanvasConstants::kPixelCenterOffset
+                       + radius * std::cos(angle),
+                   cy + CanvasConstants::kPixelCenterOffset
+                       + radius * std::sin(angle));
     }
     glEnd();
+}
+
+void Canvas::drawCircleWithLineWidth(
+    GLdouble cx, GLdouble cy, GLdouble radius,
+    GLubyte red, GLubyte green, GLubyte blue, GLfloat lineWidth)
+{
+    GLfloat previousLineWidth = 0.0f;
+    glGetFloatv(GL_LINE_WIDTH, &previousLineWidth);
+    glLineWidth(lineWidth);
+    drawCircle(cx, cy, radius, red, green, blue);
+    glLineWidth(previousLineWidth);
 }
 
 void Canvas::refresh()
@@ -83,35 +155,10 @@ void Canvas::SetInstance(Canvas* instance)
     _instance.reset(instance);
 }
 
-void DisplayFunc()
-{
-    Canvas::GetInstance().display();
-}
-
-void ReshapeFunc(int width, int height)
-{
-    Canvas::GetInstance().reshape(width, height);
-}
-
-void MouseFunc(int button, int state, int x, int y)
-{
-    Canvas::GetInstance().onMouseButton(button, state, x, y);
-}
-
-void KeyboardFunc(unsigned char key, int x, int y)
-{
-    Canvas::GetInstance().onKeyboard(key, x, y);
-}
-
-static void MouseMotionFunc(int x, int y)
-{
-    Canvas::GetInstance().onMouseMotion(x, y);
-}
-
 void Canvas::create(GLuint width, GLuint height, const std::string& title)
 {
-    static const GLfloat lineWidth = 1.3f;
-    static const GLfloat backColor[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
+    const GLfloat whiteChannel =
+        static_cast<GLfloat>(CanvasConstants::kWhiteBackgroundChannel);
     _width = width;
     _height = height;
     glutInitWindowSize(_width, _height);
@@ -119,17 +166,17 @@ void Canvas::create(GLuint width, GLuint height, const std::string& title)
     glutCreateWindow(title.c_str());
     glDisable(GL_LIGHTING);
     glDisable(GL_DEPTH_TEST);
-    glClearColor(backColor[0], backColor[1], backColor[2], backColor[3]);
+    glClearColor(whiteChannel, whiteChannel, whiteChannel, whiteChannel);
     glEnable(GL_POINT_SMOOTH);
     glPointSize(static_cast<GLfloat>(GridConstants::kGridPointSizePixels));
     glEnable(GL_LINE_SMOOTH);
-    glLineWidth(lineWidth);
+    glLineWidth(static_cast<GLfloat>(CanvasConstants::kInitialLineWidth));
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glutDisplayFunc(DisplayFunc);
-    glutReshapeFunc(ReshapeFunc);
-    glutKeyboardFunc(KeyboardFunc);
-    glutMouseFunc(MouseFunc);
-    glutMotionFunc(MouseMotionFunc);
+    glutDisplayFunc(displayCallback);
+    glutReshapeFunc(reshapeCallback);
+    glutKeyboardFunc(keyboardCallback);
+    glutMouseFunc(mouseButtonCallback);
+    glutMotionFunc(mouseMotionCallback);
     Canvas::SetInstance(this);
 }

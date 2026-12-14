@@ -8,14 +8,18 @@
 
 namespace
 {
+    // Tolerances for exact and deliberately noisy synthetic circle fixtures.
     const double kExactFitTolerance = 1e-8;
     const double kNoisyFitTolerance = 0.005;
+    const int kNoisyPointCount = 8;
 
+    //! Compares a value to an expected result within an absolute tolerance.
     bool isNear(double value, double expected, double tolerance)
     {
         return std::abs(value - expected) <= tolerance;
     }
 
+    //! Prints one self-test result and increments the failure count on failure.
     void reportTest(const char* name, bool passed, int& failureCount)
     {
         std::cout << (passed ? "PASS: " : "FAIL: ") << name << std::endl;
@@ -25,6 +29,7 @@ namespace
     }
 }
 
+//! Runs the documented fit edge cases and verifies all grid toggle/mapping results.
 int RunCircleFitterSelfTests()
 {
     CircleFitter fitter;
@@ -44,13 +49,13 @@ int RunCircleFitterSelfTests()
         failureCount);
 
     const double kPi = std::acos(-1.0);
-    const double kNoisyRadialOffsets[8] = {
+    const double kNoisyRadialOffsets[kNoisyPointCount] = {
         0.0002, -0.0001, 0.00015, -0.0002,
         0.0001, -0.00015, 0.00005, -0.00005
     };
     std::vector<CanvasPoint> noisyCirclePoints;
-    for (int index = 0; index < 8; ++index) {
-        const double angle = 2.0 * kPi * index / 8.0;
+    for (int index = 0; index < kNoisyPointCount; ++index) {
+        const double angle = 2.0 * kPi * index / kNoisyPointCount;
         const double noisyRadius = 6.75 + kNoisyRadialOffsets[index];
         noisyCirclePoints.push_back(CanvasPoint{
             12.5 + noisyRadius * std::cos(angle),
@@ -110,8 +115,8 @@ int RunCircleFitterSelfTests()
         allGridPointsToggleCorrectly, failureCount);
 
     CoordinateMapper mapper;
-    const double windowWidth = 400.0;
-    const double windowHeight = 400.0;
+    const double windowWidth = GridConstants::kInitialWindowWidth;
+    const double windowHeight = GridConstants::kInitialWindowHeight;
     bool allNearestGridLookupsCorrect = true;
     for (int row = 0; row < GridConstants::kGridRows; ++row) {
         for (int column = 0; column < GridConstants::kGridColumns; ++column) {

@@ -11,6 +11,7 @@ namespace
     const double kZeroDistanceTolerance = 1e-12;
     const double kGaussNewtonUpdateTolerance = 1e-10;
 
+    // Produces a consistent failed result for all early-exit cases.
     CircleFitResult failure(CircleFitError error)
     {
         CircleFitResult result;
@@ -18,6 +19,7 @@ namespace
         return result;
     }
 
+    // Solves a 3x3 linear system with partial pivoting and a scale-relative pivot guard.
     bool solveThreeByThreeSystem(
         const double coefficients[kParameterCount][kParameterCount],
         const double rightHandSide[kParameterCount],
@@ -81,6 +83,7 @@ namespace
         return true;
     }
 
+    // Rejects NaN and infinite input or result coordinates.
     bool isFinitePoint(const CanvasPoint& point)
     {
         return std::isfinite(point.x) && std::isfinite(point.y);
@@ -97,6 +100,7 @@ CircleFitResult::CircleFitResult()
 
 CircleFitResult CircleFitter::fit(const std::vector<CanvasPoint>& points) const
 {
+    // Center and normalize first so the normal equations remain well scaled.
     if (points.size() < static_cast<std::size_t>(kParameterCount)) {
         return failure(CircleFitError::TooFewPoints);
     }

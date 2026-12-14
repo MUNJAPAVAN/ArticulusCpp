@@ -4,6 +4,7 @@
 GridModel::GridModel()
 : _points()
 {
+    // Store the coordinates in the same row-major order used by points().
     for (int row = 0; row < GridConstants::kGridRows; ++row) {
         for (int column = 0; column < GridConstants::kGridColumns; ++column) {
             GridPoint& point = _points[indexFor(row, column)];

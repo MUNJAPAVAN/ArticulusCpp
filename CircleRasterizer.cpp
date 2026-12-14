@@ -22,6 +22,7 @@ CircleRasterizationResult CircleRasterizer::rasterize(
     double windowWidth,
     double windowHeight) const
 {
+    // Test each cell against the circle using its nearest and farthest corners.
     CircleRasterizationResult result;
     if (!GeometryUtils::isDrawableCircleRadius(radius)) {
         return result;
